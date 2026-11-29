@@ -214,6 +214,7 @@ Detalhes da leitura:
 - **Sufixos:** `k` (mil), `M` (milhão) e `B` (bilhão) são convertidos. Números sem sufixo, como `680,000`, têm a vírgula tratada como separador de milhar.
 - **Correção de OCR:** confusões comuns em números são corrigidas (letra `O` vira `0`, `l` vira `1`, `S` vira `5`).
 - **Ícones lidos como letras:** às vezes o OCR lê os ícones das tropas como `O` ou `D`. O app descarta esses falsos números quando consegue identificar os três valores verdadeiros.
+- **Número não lido:** um `0` sozinho na linha às vezes passa despercebido pelo OCR. Nesse caso o app descobre pela posição qual coluna ficou vazia (a linha é dividida em terços) e deduz o valor pelo **Tropa Total**. O aviso de resultado informa quando isso acontece, por exemplo `(Brigão deduzido pelo total)`.
 - **Conferência:** a soma lida é comparada com o **Tropa Total** do relatório, com tolerância de 0,5% por causa do arredondamento dos valores em `k`.
 
 ---
@@ -225,6 +226,7 @@ Detalhes da leitura:
 | `Copiado: X Y Z` | Tudo certo. | Colar onde precisar. |
 | **Confira a leitura** | A soma dos três números não bateu com o Tropa Total. Algum número pode ter sido lido errado. | Comparar os valores mostrados com o print. Se estiverem certos, tocar em **Copiar mesmo assim**. |
 | `Não achei "Quantidade de Tropa" no print` | O print não é de um relatório de espionagem, ou a linha ficou cortada. | Tirar outro print com a linha de resumo visível. |
+| `(Brigão deduzido pelo total)` no aviso | O OCR não leu um dos números, e o app deduziu o valor pelo Tropa Total. | Nada, é só informativo. |
 | `Esperava 3 números na fileira...` | O OCR leu algo inesperado na linha de resumo. | Tentar outro print. Se repetir, abrir uma [issue](https://github.com/Marcos-AV/ninho-calc/issues) com o print. |
 | `Ninho sem tropas` | Os três valores lidos são zero. | Conferir o print. |
 

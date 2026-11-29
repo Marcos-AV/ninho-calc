@@ -72,22 +72,35 @@ class MainActivity : Activity() {
                         e.boundingBox?.let { r -> Token(e.text, r.left, r.top, r.right, r.bottom) }
                     }
                 }
-                calcular(tokens)
+                calcular(tokens, imagem.width)
             }
             .addOnFailureListener { e -> erro("Falha no OCR: ${e.message}") }
     }
 
-    private fun calcular(todos: List<Token>) {
+    private fun calcular(todos: List<Token>, largura: Int) {
         try {
             // Rótulos: procurar nas linhas inteiras e nas palavras; números: só palavras.
-            val tropas = Calculadora.extrair(semDuplicatas(todos))
+            val tropas = Calculadora.extrair(semDuplicatas(todos), largura)
             val resultado = Calculadora.formatar(Calculadora.proporcaoEnvio(tropas))
             val lido = "Ninho: Brigão ${fmt(tropas.brigao)}, Patrulheiro ${fmt(tropas.patrulheiro)}, " +
                     "Atirador ${fmt(tropas.atirador)}"
 
-            if (tropas.consistente) {
+            val nomes = listOf("Brigão", "Patrulheiro", "Atirador")
+            val nota = if (tropas.inferidas.isEmpty()) "" else
+                "\n(${tropas.inferidas.joinToString { nomes[it] }} deduzido pelo total)"
+
+            if (tropas.inferidas.isNotEmpty() && tropas.totalInformado == null) {
+                AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Confira a leitura")
+                    .setMessage("$lido\n\nNão consegui ler ${tropas.inferidas.joinToString { nomes[it] }} " +
+                            "nem o Tropa Total; considerei 0. Resultado: $resultado")
+                    .setPositiveButton("Copiar") { _, _ -> copiar(resultado); finish() }
+                    .setNegativeButton("Cancelar") { _, _ -> finish() }
+                    .setOnCancelListener { finish() }
+                    .show()
+            } else if (tropas.consistente) {
                 copiar(resultado)
-                Toast.makeText(applicationContext, "Copiado: $resultado\n$lido", Toast.LENGTH_LONG).show()
+                Toast.makeText(applicationContext, "Copiado: $resultado\n$lido$nota", Toast.LENGTH_LONG).show()
                 finish()
             } else {
                 AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)

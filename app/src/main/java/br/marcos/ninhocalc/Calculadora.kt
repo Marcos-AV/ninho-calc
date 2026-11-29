@@ -11,7 +11,14 @@ data class Token(val text: String, val left: Int, val top: Int, val right: Int, 
 }
 
 /** Tropas do ninho na ordem Brigão, Patrulheiro, Atirador. */
-data class TropasNinho(val brigao: Long, val patrulheiro: Long, val atirador: Long, val totalInformado: Long?) {
+data class TropasNinho(
+    val brigao: Long,
+    val patrulheiro: Long,
+    val atirador: Long,
+    val totalInformado: Long?,
+    /** Colunas (0 = Brigão, 1 = Patrulheiro, 2 = Atirador) que o OCR não leu e foram deduzidas. */
+    val inferidas: List<Int> = emptyList()
+) {
     val soma: Long get() = brigao + patrulheiro + atirador
 
     /** true se a soma lida bate com o "Tropa Total" (tolerância pelo arredondamento do "k"/"M"). */
@@ -108,7 +115,7 @@ object Calculadora {
      * da esquerda para a direita (Brigão, Patrulheiro, Atirador).
      * [tokens] devem ser palavras (elementos) do OCR; linhas inteiras também são aceitas.
      */
-    fun extrair(tokens: List<Token>): TropasNinho {
+    fun extrair(tokens: List<Token>, larguraImagem: Int? = null): TropasNinho {
         val ancora = tokens.firstOrNull { normalizar(it.text).contains("quantidade") }
             ?: throw IllegalStateException("Não achei \"Quantidade de Tropa\" no print")
         val alturaRef = maxOf(ancora.height, 10)
@@ -127,8 +134,8 @@ object Calculadora {
             }
             .mapNotNull { tk -> lerNumero(tk.text)?.let { tk to it } }
 
-        if (candidatos.size < 3)
-            throw IllegalStateException("Achei só ${candidatos.size} número(s) abaixo de \"Quantidade de Tropa\"")
+        if (candidatos.isEmpty())
+            throw IllegalStateException("Não achei números abaixo de \"Quantidade de Tropa\"")
 
         // Primeira fileira de números abaixo da âncora
         val primeiro = candidatos.minBy { it.first.top }.first
@@ -139,15 +146,48 @@ object Calculadora {
 
         // Os ícones das tropas às vezes viram "O"/"D" no OCR e parecem números.
         val comDigito = fileira.filter { (tk, _) -> tk.text.any { it.isDigit() } }
+        val total = extrairTotal(tokens)
         val escolhidos = when {
             fileira.size == 3 -> fileira
             comDigito.size == 3 -> comDigito
             fileira.size == 6 -> listOf(fileira[1], fileira[3], fileira[5]) // ícone, número, ícone, número...
-            else -> throw IllegalStateException("Esperava 3 números na fileira, achei ${fileira.size}: " +
-                    fileira.joinToString { it.first.text })
+            else -> null
         }
+        if (escolhidos != null)
+            return TropasNinho(escolhidos[0].second, escolhidos[1].second, escolhidos[2].second, total)
 
-        return TropasNinho(escolhidos[0].second, escolhidos[1].second, escolhidos[2].second, extrairTotal(tokens))
+        // Faltou número (ex.: um "0" sozinho que o OCR ignorou): deduz pela coluna e pelo total.
+        if (larguraImagem != null && comDigito.size in 1..2)
+            return deduzirFaltantes(comDigito.map { it.first.left to it.second }, larguraImagem, total)
+
+        throw IllegalStateException("Esperava 3 números na fileira, achei ${comDigito.size}: " +
+                fileira.joinToString { it.first.text })
+    }
+
+    /**
+     * A linha de resumo tem 3 colunas que dividem a largura do relatório em terços.
+     * Os números lidos são encaixados na coluna pela posição; as colunas vazias recebem
+     * o que falta para chegar ao "Tropa Total" (ou 0, se não houver total).
+     */
+    fun deduzirFaltantes(lidos: List<Pair<Int, Long>>, largura: Int, total: Long?): TropasNinho {
+        val valores = arrayOfNulls<Long>(3)
+        for ((x, v) in lidos) {
+            val col = (x * 3 / largura).coerceIn(0, 2)
+            if (valores[col] != null) throw IllegalStateException("Dois números na mesma coluna")
+            valores[col] = v
+        }
+        val faltam = (0..2).filter { valores[it] == null }
+        val resto = if (total != null) total - lidos.sumOf { it.second } else 0L
+        val tolerancia = if (total != null) maxOf(300L, total / 200) else 0L
+        when {
+            faltam.size == 1 -> {
+                if (resto < -tolerancia) throw IllegalStateException("Os números lidos passam do Tropa Total")
+                valores[faltam[0]] = maxOf(0L, resto)
+            }
+            kotlin.math.abs(resto) <= tolerancia -> faltam.forEach { valores[it] = 0L }
+            else -> throw IllegalStateException("Faltam ${faltam.size} números e não dá para deduzir")
+        }
+        return TropasNinho(valores[0]!!, valores[1]!!, valores[2]!!, total, faltam)
     }
 
     /** Lê o número de "Tropa Total: 680,000" (pode estar no mesmo token ou no seguinte). */

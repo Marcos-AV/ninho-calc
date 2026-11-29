@@ -59,6 +59,38 @@ class CalculadoraTest {
         assertArrayEquals(intArrayOf(70, 0, 30), Calculadora.proporcaoEnvio(t))
     }
 
+    /** Relatório 3: o "0" do Brigão não foi lido pelo OCR -> deduzido pelo total -> 50 50 0 */
+    @Test
+    fun relatorio3ZeroNaoLido() {
+        val tokens = listOf(
+            tk("Tropa Total: 600,000", 65, 905, 470, 50),
+            tk("Quantidade de Tropa", 62, 1220, 304, 35),
+            tk("300.0k", 497, 1278, 131, 34),
+            tk("300.0k", 798, 1278, 132, 34)
+        )
+        val t = Calculadora.extrair(tokens, 1080)
+        assertEquals(0L, t.brigao)
+        assertEquals(300_000L, t.patrulheiro)
+        assertEquals(300_000L, t.atirador)
+        assertEquals(listOf(0), t.inferidas)
+        assertEquals("50 50 0", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+
+    /** Coluna do meio faltando com valor diferente de zero: deduz pelo total. */
+    @Test
+    fun deduzValorNaoZero() {
+        val t = Calculadora.deduzirFaltantes(listOf(130 to 136_000L, 545 to 408_000L), 738, 680_000L)
+        assertEquals(136_000L, t.patrulheiro)
+        assertEquals("20 60 20", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+
+    /** Ninho com um tipo só: dois zeros não lidos. */
+    @Test
+    fun doisZerosNaoLidos() {
+        val t = Calculadora.deduzirFaltantes(listOf(798 to 500_000L), 1080, 500_000L)
+        assertEquals("0 100 0", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+
     @Test
     fun detectaLeituraErrada() {
         val t = TropasNinho(150_000, 35_000, 0, 500_000)
