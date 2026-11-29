@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'README.md'
+      - 'CHANGELOG.md'
       - 'docs/**'
   workflow_dispatch:
 
@@ -39,6 +40,15 @@ jobs:
           name: NinhoCalc
           path: NinhoCalc.apk
 
+      # Notas da release: seção "## [1.0.N]" do CHANGELOG.md, se existir
+      - name: Notas da versão
+        run: |
+          V="1.0.${{ github.run_number }}"
+          awk -v v="## [$V]" 'index($0, v)==1 {f=1; next} /^## \[/ {f=0} /^\[[0-9.]+\]: / {f=0} f' CHANGELOG.md > notas.md
+          if [ ! -s notas.md ]; then echo "Melhorias internas." > notas.md; fi
+          printf '\n---\nBaixe o **NinhoCalc.apk** abaixo e instale no Android. Histórico completo no [CHANGELOG](https://github.com/Marcos-AV/ninho-calc/blob/main/CHANGELOG.md).\n' >> notas.md
+          cat notas.md
+
       # Uma release por versão: preserva o contador de downloads de cada APK.
       # O link /releases/latest/download/NinhoCalc.apk sempre aponta para a mais nova.
       - name: Publicar versão
@@ -46,7 +56,7 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Ninho Calc 1.0.${{ github.run_number }}
-          body: "Baixe o NinhoCalc.apk abaixo e instale no Android."
+          body_path: notas.md
           files: NinhoCalc.apk
           make_latest: true
 

@@ -10,7 +10,7 @@ Você tira o print, compartilha com o app e a proporção pronta (`Brigão Patru
 [![Downloads](https://img.shields.io/github/downloads/Marcos-AV/ninho-calc/total?label=downloads&color=2E6B6B)](https://github.com/Marcos-AV/ninho-calc/releases)
 [![Versão](https://img.shields.io/github/v/release/Marcos-AV/ninho-calc?label=vers%C3%A3o&color=FFD54F)](https://github.com/Marcos-AV/ninho-calc/releases/latest)
 
-**[⬇ Baixar NinhoCalc.apk](https://github.com/Marcos-AV/ninho-calc/releases/latest/download/NinhoCalc.apk)**
+**[⬇ Baixar NinhoCalc.apk](https://github.com/Marcos-AV/ninho-calc/releases/latest/download/NinhoCalc.apk)** · [Novidades](CHANGELOG.md)
 
 ---
 
@@ -27,6 +27,7 @@ Você tira o print, compartilha com o app e a proporção pronta (`Brigão Patru
 - [Privacidade e permissões](#privacidade-e-permissões)
 - [Para desenvolvedores](#para-desenvolvedores)
 - [Limitações conhecidas](#limitações-conhecidas)
+- [Novidades](#novidades)
 - [Aviso](#aviso)
 
 ---
@@ -291,6 +292,8 @@ A cada `push` na branch `main`, o workflow [`build.yml`](.github/workflows/build
 3. publica o arquivo como `NinhoCalc.apk` numa release nova (`v1.0.N`), marcada como a mais recente. Cada versão fica guardada com o seu próprio contador de downloads;
 4. atualiza também a release com a tag `latest`, para o link antigo continuar funcionando.
 
+Ao publicar uma versão de código nova, adicione a seção `## [1.0.N]` no `CHANGELOG.md` com o número da próxima compilação; o workflow usa esse trecho como notas da release.
+
 O link de download sempre atual é `https://github.com/Marcos-AV/ninho-calc/releases/latest/download/NinhoCalc.apk`. O selo **downloads** no topo soma todas as versões.
 
 Também dá para disparar manualmente pela aba **Actions**, em **Compilar APK** ➜ **Run workflow**.
@@ -307,6 +310,12 @@ A chave em `keystore/` está no repositório de propósito. Assim, toda compila�
 - **Layout do relatório:** se uma atualização do jogo mudar a tela do relatório de espionagem, a leitura pode precisar de ajuste.
 - **Tamanho do APK:** cerca de 25 MB, porque o modelo de OCR vai embutido. Só há suporte a processadores ARM (praticamente todos os celulares); emuladores x86 no PC não são suportados.
 - **Regra fixa:** o app aplica só a regra de espelhamento descrita acima. Bônus de heróis, níveis de tropa e outros fatores não entram na conta.
+
+---
+
+## Novidades
+
+O histórico de mudanças de cada versão está no **[CHANGELOG](CHANGELOG.md)**. As notas de cada versão também aparecem na página de [Releases](https://github.com/Marcos-AV/ninho-calc/releases).
 
 ---
 
