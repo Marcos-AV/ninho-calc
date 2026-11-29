@@ -147,6 +147,8 @@ O app não está na Play Store. A instalação é feita pelo APK, gerado automat
 
 **Requisitos:** Android 8.0 ou superior.
 
+**Dica:** se o download travar em 100% no navegador, abra a pasta **Downloads** pelo app de arquivos e toque no `NinhoCalc.apk` de lá. Também pode ter sido baixado durante uma atualização da release: espere uns 5 minutos e baixe de novo.
+
 **Atualizações:** baixe o APK de novo pelo mesmo link e instale por cima. Todas as versões são assinadas com a mesma chave, então não é preciso desinstalar a anterior.
 
 ---
@@ -283,7 +285,7 @@ A chave em `keystore/` está no repositório de propósito. Assim, toda compila�
 
 - **Idioma do jogo:** a leitura procura o texto "Quantidade de Tropa", então o jogo precisa estar em português.
 - **Layout do relatório:** se uma atualização do jogo mudar a tela do relatório de espionagem, a leitura pode precisar de ajuste.
-- **Tamanho do APK:** cerca de 45 MB, porque o modelo de OCR vai embutido para todos os tipos de processador.
+- **Tamanho do APK:** cerca de 25 MB, porque o modelo de OCR vai embutido. Só há suporte a processadores ARM (praticamente todos os celulares); emuladores x86 no PC não são suportados.
 - **Regra fixa:** o app aplica só a regra de espelhamento descrita acima. Bônus de heróis, níveis de tropa e outros fatores não entram na conta.
 
 ---

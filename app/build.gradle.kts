@@ -13,6 +13,11 @@ android {
         targetSdk = 34
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+
+        // Só processadores de celular (ARM): reduz o APK pela metade
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     // Chave fixa no repositório: permite instalar versões novas por cima da antiga
