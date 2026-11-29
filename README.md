@@ -7,8 +7,10 @@ App Android que calcula a **proporção de tropas** para os rallies de **Ninho d
 Você tira o print, compartilha com o app e a proporção pronta (`Brigão Patrulheiro Atirador`) vai para a área de transferência. Depois é só colar no chat do clã ou usar para ajustar os controles de proporção do rally.
 
 [![Compilar APK](https://github.com/Marcos-AV/ninho-calc/actions/workflows/build.yml/badge.svg)](https://github.com/Marcos-AV/ninho-calc/actions/workflows/build.yml)
+[![Downloads](https://img.shields.io/github/downloads/Marcos-AV/ninho-calc/total?label=downloads&color=2E6B6B)](https://github.com/Marcos-AV/ninho-calc/releases)
+[![Versão](https://img.shields.io/github/v/release/Marcos-AV/ninho-calc?label=vers%C3%A3o&color=FFD54F)](https://github.com/Marcos-AV/ninho-calc/releases/latest)
 
-**[⬇ Baixar NinhoCalc.apk](https://github.com/Marcos-AV/ninho-calc/releases/download/latest/NinhoCalc.apk)**
+**[⬇ Baixar NinhoCalc.apk](https://github.com/Marcos-AV/ninho-calc/releases/latest/download/NinhoCalc.apk)**
 
 ---
 
@@ -143,7 +145,7 @@ Repare que, neste relatório, os cartões de tropa continuam numa segunda págin
 
 O app não está na Play Store. A instalação é feita pelo APK, gerado automaticamente a cada atualização do código.
 
-1. No celular, abra o link **[NinhoCalc.apk](https://github.com/Marcos-AV/ninho-calc/releases/download/latest/NinhoCalc.apk)** (ou a página de [Releases](https://github.com/Marcos-AV/ninho-calc/releases/latest)).
+1. No celular, abra o link **[NinhoCalc.apk](https://github.com/Marcos-AV/ninho-calc/releases/latest/download/NinhoCalc.apk)** (ou a página de [Releases](https://github.com/Marcos-AV/ninho-calc/releases/latest)).
 2. Ao abrir o arquivo baixado, o Android vai pedir permissão para **instalar apps desconhecidos** a partir do navegador ou do gerenciador de arquivos. Permita só para essa instalação.
 3. Toque em **Instalar**.
 
@@ -286,7 +288,10 @@ A cada `push` na branch `main`, o workflow [`build.yml`](.github/workflows/build
 
 1. roda os testes unitários;
 2. compila o APK assinado;
-3. publica o arquivo como `NinhoCalc.apk` na release **latest**, sobrescrevendo a anterior.
+3. publica o arquivo como `NinhoCalc.apk` numa release nova (`v1.0.N`), marcada como a mais recente. Cada versão fica guardada com o seu próprio contador de downloads;
+4. atualiza também a release com a tag `latest`, para o link antigo continuar funcionando.
+
+O link de download sempre atual é `https://github.com/Marcos-AV/ninho-calc/releases/latest/download/NinhoCalc.apk`. O selo **downloads** no topo soma todas as versões.
 
 Também dá para disparar manualmente pela aba **Actions**, em **Compilar APK** ➜ **Run workflow**.
 

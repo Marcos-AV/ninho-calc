@@ -39,12 +39,23 @@ jobs:
           name: NinhoCalc
           path: NinhoCalc.apk
 
-      # Release fixa "latest": link de download direto, fácil de abrir no celular
-      - name: Publicar release
+      # Uma release por versão: preserva o contador de downloads de cada APK.
+      # O link /releases/latest/download/NinhoCalc.apk sempre aponta para a mais nova.
+      - name: Publicar versão
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Ninho Calc (build ${{ github.run_number }})
+          tag_name: v1.0.${{ github.run_number }}
+          name: Ninho Calc 1.0.${{ github.run_number }}
           body: "Baixe o NinhoCalc.apk abaixo e instale no Android."
           files: NinhoCalc.apk
           make_latest: true
+
+      # Compatibilidade com o link antigo (tag "latest"), já divulgado no clã
+      - name: Atualizar link antigo
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Ninho Calc (link antigo, sempre atualizado)
+          body: "Link antigo mantido por compatibilidade. Prefira a release mais recente."
+          files: NinhoCalc.apk
+          make_latest: false
