@@ -1,0 +1,168 @@
+package br.marcos.ninhocalc
+
+import java.text.Normalizer
+import kotlin.math.abs
+import kotlin.math.floor
+
+/** Pedaço de texto reconhecido pelo OCR, com a caixa onde ele está na imagem. */
+data class Token(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    val centerY: Int get() = (top + bottom) / 2
+    val height: Int get() = bottom - top
+}
+
+/** Tropas do ninho na ordem Brigão, Patrulheiro, Atirador. */
+data class TropasNinho(val brigao: Long, val patrulheiro: Long, val atirador: Long, val totalInformado: Long?) {
+    val soma: Long get() = brigao + patrulheiro + atirador
+
+    /** true se a soma lida bate com o "Tropa Total" (tolerância pelo arredondamento do "k"/"M"). */
+    val consistente: Boolean
+        get() {
+            val total = totalInformado ?: return true
+            val tolerancia = maxOf(300L, total / 200) // 0,5%
+            return abs(total - soma) <= tolerancia
+        }
+}
+
+object Calculadora {
+
+    /**
+     * Regra: Brigão vence Patrulheiro, Patrulheiro vence Atirador, Atirador vence Brigão.
+     * Para cada tropa do ninho, envia-se a mesma % da tropa que a vence.
+     * Retorna [Brigão, Patrulheiro, Atirador] em % inteiros que somam 100.
+     */
+    fun proporcaoEnvio(t: TropasNinho): IntArray {
+        val total = t.soma
+        require(total > 0) { "Ninho sem tropas" }
+        val envio = doubleArrayOf(
+            t.patrulheiro * 100.0 / total, // Brigão enviado contra Patrulheiro do ninho
+            t.atirador * 100.0 / total,    // Patrulheiro enviado contra Atirador do ninho
+            t.brigao * 100.0 / total       // Atirador enviado contra Brigão do ninho
+        )
+        return arredondarPara100(envio)
+    }
+
+    fun formatar(p: IntArray): String = "${p[0]} ${p[1]} ${p[2]}"
+
+    /** Método do maior resto: arredonda para baixo e distribui o que falta para os maiores restos. */
+    fun arredondarPara100(v: DoubleArray): IntArray {
+        val base = IntArray(v.size) { floor(v[it]).toInt() }
+        var falta = 100 - base.sum()
+        val ordem = v.indices.sortedByDescending { v[it] - floor(v[it]) }
+        var i = 0
+        while (falta > 0) {
+            base[ordem[i % ordem.size]]++
+            falta--; i++
+        }
+        return base
+    }
+
+    // ---------------- Leitura do texto do OCR ----------------
+
+    private fun normalizar(s: String): String =
+        Normalizer.normalize(s, Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}"), "")
+            .lowercase()
+
+    /** Corrige confusões comuns do OCR em números (O→0, l/I→1, S→5...). */
+    private fun limparNumero(s: String): String {
+        val t = s.trim().trimEnd(':', ';', '|')
+        if (t.isEmpty()) return t
+        val sufixo = t.last().takeIf { it in "kKmMbB" }
+        val corpo = if (sufixo != null) t.dropLast(1) else t
+        val corrigido = corpo.map {
+            when (it) {
+                'O', 'o', 'D', 'Q' -> '0'
+                'l', 'I', '|', 'i' -> '1'
+                'S', 's' -> '5'
+                'B' -> '8'
+                else -> it
+            }
+        }.joinToString("")
+        return corrigido + (sufixo?.toString() ?: "")
+    }
+
+    private val regexNumero = Regex("^[0-9][0-9.,]*[kKmMbB]?$")
+
+    /** Converte "150.0k", "1.2M", "680,000", "0" em número. Retorna null se não for número. */
+    fun lerNumero(bruto: String): Long? {
+        val s = limparNumero(bruto)
+        if (!regexNumero.matches(s)) return null
+        val mult = when (s.last()) {
+            'k', 'K' -> 1_000L
+            'm', 'M' -> 1_000_000L
+            'b', 'B' -> 1_000_000_000L
+            else -> 1L
+        }
+        return if (mult == 1L) {
+            // Sem sufixo: vírgula/ponto são separadores de milhar
+            s.replace(",", "").replace(".", "").toLongOrNull()
+        } else {
+            val corpo = s.dropLast(1).replace(",", ".")
+            val d = corpo.toDoubleOrNull() ?: return null
+            Math.round(d * mult)
+        }
+    }
+
+    /**
+     * Encontra a linha "Quantidade de Tropa" e lê os três números logo abaixo,
+     * da esquerda para a direita (Brigão, Patrulheiro, Atirador).
+     * [tokens] devem ser palavras (elementos) do OCR; linhas inteiras também são aceitas.
+     */
+    fun extrair(tokens: List<Token>): TropasNinho {
+        val ancora = tokens.firstOrNull { normalizar(it.text).contains("quantidade") }
+            ?: throw IllegalStateException("Não achei \"Quantidade de Tropa\" no print")
+        val alturaRef = maxOf(ancora.height, 10)
+
+        // Quebra tokens com espaços (caso venham linhas inteiras) em pedaços
+        val candidatos = tokens
+            .filter { it.top >= ancora.centerY && it.top <= ancora.bottom + alturaRef * 6 }
+            .flatMap { tk ->
+                val partes = tk.text.trim().split(Regex("\\s+"))
+                if (partes.size == 1) listOf(tk) else {
+                    val larg = (tk.right - tk.left) / partes.size
+                    partes.mapIndexed { i, p ->
+                        Token(p, tk.left + i * larg, tk.top, tk.left + (i + 1) * larg, tk.bottom)
+                    }
+                }
+            }
+            .mapNotNull { tk -> lerNumero(tk.text)?.let { tk to it } }
+
+        if (candidatos.size < 3)
+            throw IllegalStateException("Achei só ${candidatos.size} número(s) abaixo de \"Quantidade de Tropa\"")
+
+        // Primeira fileira de números abaixo da âncora
+        val primeiro = candidatos.minBy { it.first.top }.first
+        val tol = maxOf(primeiro.height, alturaRef)
+        val fileira = candidatos
+            .filter { abs(it.first.centerY - primeiro.centerY) <= tol * 0.8 }
+            .sortedBy { it.first.left }
+
+        // Os ícones das tropas às vezes viram "O"/"D" no OCR e parecem números.
+        val comDigito = fileira.filter { (tk, _) -> tk.text.any { it.isDigit() } }
+        val escolhidos = when {
+            fileira.size == 3 -> fileira
+            comDigito.size == 3 -> comDigito
+            fileira.size == 6 -> listOf(fileira[1], fileira[3], fileira[5]) // ícone, número, ícone, número...
+            else -> throw IllegalStateException("Esperava 3 números na fileira, achei ${fileira.size}: " +
+                    fileira.joinToString { it.first.text })
+        }
+
+        return TropasNinho(escolhidos[0].second, escolhidos[1].second, escolhidos[2].second, extrairTotal(tokens))
+    }
+
+    /** Lê o número de "Tropa Total: 680,000" (pode estar no mesmo token ou no seguinte). */
+    fun extrairTotal(tokens: List<Token>): Long? {
+        val idx = tokens.indexOfFirst { normalizar(it.text).contains("total") }
+        if (idx < 0) return null
+        val rotulo = tokens[idx]
+        // Número no próprio token (ex.: "Total:680,000")
+        Regex("[0-9][0-9.,]*").findAll(rotulo.text).lastOrNull()?.let { m ->
+            lerNumero(m.value)?.let { if (it > 0) return it }
+        }
+        // Número à direita, na mesma altura
+        return tokens
+            .filter { it.left > rotulo.left && abs(it.centerY - rotulo.centerY) <= maxOf(rotulo.height, 10) }
+            .sortedBy { it.left }
+            .firstNotNullOfOrNull { lerNumero(it.text) }
+    }
+}
