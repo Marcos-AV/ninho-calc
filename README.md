@@ -147,7 +147,10 @@ O app não está na Play Store. A instalação é feita pelo APK, gerado automat
 
 **Requisitos:** Android 8.0 ou superior.
 
-**Dica:** se o download travar em 100% no navegador, abra a pasta **Downloads** pelo app de arquivos e toque no `NinhoCalc.apk` de lá. Também pode ter sido baixado durante uma atualização da release: espere uns 5 minutos e baixe de novo.
+**Se o download travar em 100%:**
+
+- **Brave:** toque no ícone do leão na página do GitHub, desligue o **Shields** para o site e baixe de novo. O APK vem de um domínio de armazenamento do GitHub (`objects.githubusercontent.com`), e o bloqueio do Shields impede o download de terminar.
+- **Outros navegadores:** confira a lista de downloads do navegador, porque pode haver uma confirmação pendente ("Baixar mesmo assim"), ou abra a pasta **Downloads** pelo app de arquivos.
 
 **Atualizações:** baixe o APK de novo pelo mesmo link e instale por cima. Todas as versões são assinadas com a mesma chave, então não é preciso desinstalar a anterior.
 
