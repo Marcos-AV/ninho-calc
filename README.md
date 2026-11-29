@@ -158,9 +158,9 @@ O app não está na Play Store. A instalação é feita pelo APK, gerado automat
 
 1. Vá em **Configurações > Segurança e privacidade > Bloqueador automático** e desligue.
 2. Abra o `NinhoCalc.apk` e instale.
-3. Volte em **Bloqueador automático** e ligue de novo. O app continua instalado e funcionando.
+3. Pronto. Nas versões mais recentes do One UI, o bloqueador **religa sozinho após 30 minutos**, então não é preciso fazer nada. Se no seu aparelho ele não religar, ligue de novo manualmente no mesmo menu. O app continua instalado e funcionando com o bloqueador ligado.
 
-O bloqueador também protege contra ataques por cabo USB e mensagens maliciosas, então vale deixá-lo desligado só durante a instalação. Cada atualização do Ninho Calc vai exigir repetir esses passos.
+Cada atualização do Ninho Calc vai exigir repetir esses passos.
 
 **Atualizações:** baixe o APK de novo pelo mesmo link e instale por cima. Todas as versões são assinadas com a mesma chave, então não é preciso desinstalar a anterior.
 
