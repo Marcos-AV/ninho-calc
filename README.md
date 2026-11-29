@@ -2,7 +2,7 @@
 
 App Android que calcula a **proporção de tropas** para os rallies de **Ninho do Demônio** no jogo [Age of Spirits](https://play.google.com/store/apps/details?id=leyi.ageofspirits) (LeyiGames), a partir do print do relatório de espionagem.
 
-Você tira o print, compartilha com o app e a proporção pronta (`Brigão Patrulheiro Atirador`) vai para a área de transferência. Depois é só colar no chat da aliança ou usar para ajustar os controles de proporção do rally.
+Você tira o print, compartilha com o app e a proporção pronta (`Brigão Patrulheiro Atirador`) vai para a área de transferência. Depois é só colar no chat do clã ou usar para ajustar os controles de proporção do rally.
 
 [![Compilar APK](https://github.com/Marcos-AV/ninho-calc/actions/workflows/build.yml/badge.svg)](https://github.com/Marcos-AV/ninho-calc/actions/workflows/build.yml)
 
@@ -29,7 +29,7 @@ Você tira o print, compartilha com o app e a proporção pronta (`Brigão Patru
 
 ## Por que este app existe
 
-Os **Ninhos do Demônio** são alvos do mapa atacados em rally pela aliança. Existem seis níveis de ninho, e cada um é defendido por uma mistura diferente dos três tipos de tropa do jogo. Essa mistura só é conhecida depois de enviar um espião, que volta com um **Relatório de Espionagem**.
+Os **Ninhos do Demônio** são alvos do mapa atacados em rally pelo clã. Existem seis níveis de ninho, e cada um é defendido por uma mistura diferente dos três tipos de tropa do jogo. Essa mistura só é conhecida depois de enviar um espião, que volta com um **Relatório de Espionagem**.
 
 Para o rally render o máximo, a proporção de tropas enviada precisa "espelhar" a defesa do ninho usando a tropa que leva vantagem sobre cada tipo. Fazer essa conta de cabeça a cada ninho é chato e sujeito a erro, principalmente quando os números vêm em milhares (`136.0k`, `408.0k`) e o puxador precisa passar a proporção rápido para os seguidores.
 
@@ -66,7 +66,7 @@ flowchart LR
 
 ## Como calcular a proporção
 
-A regra usada pela aliança é: **para cada tipo de tropa do ninho, envie a mesma porcentagem da tropa que vence aquele tipo.**
+A regra usada pelo clã é: **para cada tipo de tropa do ninho, envie a mesma porcentagem da tropa que vence aquele tipo.**
 
 | Se o ninho tem...       | ...envie a mesma % de |
 |-------------------------|-----------------------|
@@ -160,7 +160,7 @@ flowchart LR
     A["Espionar o ninho"] --> B["Abrir o relatório<br/>e tirar print"]
     B --> C["Compartilhar ➜<br/>Ninho Calc"]
     C --> D["Resultado copiado<br/>ex.: 20 60 20"]
-    D --> E["Colar no chat da aliança<br/>e ajustar o rally"]
+    D --> E["Colar no chat do clã<br/>e ajustar o rally"]
 ```
 
 1. **Espione o ninho** e abra o relatório em **Correio** ou na janela **Relatório de Espionagem**.
@@ -171,7 +171,7 @@ flowchart LR
    Copiado: 20 60 20
    Ninho: Brigão 136.000, Patrulheiro 136.000, Atirador 408.000
    ```
-5. **Cole** o resultado no chat da aliança e ajuste os controles **Brigão / Patrulheiro / Atirador** na tela **Proporção de Tropas** antes de abrir ou entrar no rally.
+5. **Cole** o resultado no chat do clã e ajuste os controles **Brigão / Patrulheiro / Atirador** na tela **Proporção de Tropas** antes de abrir ou entrar no rally.
 
 Também é possível tocar no ícone do **Ninho Calc** na gaveta de apps: ele abre o seletor de imagens para você escolher o print.
 
