@@ -154,6 +154,14 @@ O app não está na Play Store. A instalação é feita pelo APK, gerado automat
 - **Brave:** toque no ícone do leão na página do GitHub, desligue o **Shields** para o site e baixe de novo. O APK vem de um domínio de armazenamento do GitHub (`objects.githubusercontent.com`), e o bloqueio do Shields impede o download de terminar.
 - **Outros navegadores:** confira a lista de downloads do navegador, porque pode haver uma confirmação pendente ("Baixar mesmo assim"), ou abra a pasta **Downloads** pelo app de arquivos.
 
+**Celulares Samsung (Bloqueador automático):** a partir do One UI 6, a Samsung tem o **Bloqueador automático**, que impede instalar qualquer app fora da Play Store e da Galaxy Store e mostra a mensagem "Aplicativo desconhecido bloqueado". Para instalar:
+
+1. Vá em **Configurações > Segurança e privacidade > Bloqueador automático** e desligue.
+2. Abra o `NinhoCalc.apk` e instale.
+3. Volte em **Bloqueador automático** e ligue de novo. O app continua instalado e funcionando.
+
+O bloqueador também protege contra ataques por cabo USB e mensagens maliciosas, então vale deixá-lo desligado só durante a instalação. Cada atualização do Ninho Calc vai exigir repetir esses passos.
+
 **Atualizações:** baixe o APK de novo pelo mesmo link e instale por cima. Todas as versões são assinadas com a mesma chave, então não é preciso desinstalar a anterior.
 
 ---
