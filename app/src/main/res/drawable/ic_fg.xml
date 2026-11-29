@@ -1,11 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Três losangos em ciclo (pedra, papel e tesoura) -->
+<!-- Ícone original: três tropas em ciclo (quem vence quem), setas no sentido da vantagem -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M54,30 L64,40 L54,50 L44,40 Z" />
-    <path android:fillColor="#FFD54F" android:pathData="M40,56 L50,66 L40,76 L30,66 Z" />
-    <path android:fillColor="#FF8A65" android:pathData="M68,56 L78,66 L68,76 L58,66 Z" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M63.72,36.15 A23,23 0 0,0 46.89,35.13" android:strokeColor="#FFD54F" android:strokeWidth="3.20" android:strokeLineCap="round" />
+    <path android:pathData="M44.28,36.15 L48.48,29.78 L51.86,37.03 Z" android:fillColor="#FFD54F" />
+    <path android:pathData="M31.09,59.00 A23,23 0 0,0 38.61,74.09" android:strokeColor="#FFD54F" android:strokeWidth="3.20" android:strokeLineCap="round" />
+    <path android:pathData="M40.81,75.84 L33.19,75.39 L37.78,68.84 Z" android:fillColor="#FFD54F" />
+    <path android:pathData="M67.19,75.84 A23,23 0 0,0 76.50,61.78" android:strokeColor="#FFD54F" android:strokeWidth="3.20" android:strokeLineCap="round" />
+    <path android:pathData="M76.91,59.00 L80.33,65.83 L72.36,65.13 Z" android:fillColor="#FFD54F" />
+    <path android:pathData="M24.08,45.50 A10,10 0 1,0 44.08,45.50 A10,10 0 1,0 24.08,45.50 Z" android:fillColor="#E0F2F1" />
+    <path android:pathData="M 34.08 39.62 L 39.68 41.72 L 39.68 45.50 C 39.68 49.14 36.88 51.38 34.08 52.36 C 31.28 51.38 28.48 49.14 28.48 45.50 L 28.48 41.72 Z" android:fillColor="#1F4E4E" />
+    <path android:pathData="M63.92,45.50 A10,10 0 1,0 83.92,45.50 A10,10 0 1,0 63.92,45.50 Z" android:fillColor="#E0F2F1" />
+    <path android:pathData="M 69.44 41.58 Q 80.22 39.20 77.84 49.98" android:strokeColor="#1F4E4E" android:strokeWidth="1.75" android:strokeLineCap="round" />
+    <path android:pathData="M 69.44 41.58 L 77.84 49.98" android:strokeColor="#1F4E4E" android:strokeWidth="0.88" android:strokeLineCap="round" />
+    <path android:pathData="M 68.60 50.82 L 77.00 42.42" android:strokeColor="#1F4E4E" android:strokeWidth="1.25" android:strokeLineCap="round" />
+    <path android:pathData="M 78.96 40.46 L 75.32 41.86 L 77.56 44.10 Z" android:fillColor="#1F4E4E" />
+    <path android:pathData="M44.00,80.00 A10,10 0 1,0 64.00,80.00 A10,10 0 1,0 44.00,80.00 Z" android:fillColor="#E0F2F1" />
+    <path android:pathData="M 49.10 84.90 L 55.82 78.18" android:strokeColor="#1F4E4E" android:strokeWidth="2.00" android:strokeLineCap="round" />
+    <path android:pathData="M 59.88 74.12 L 54.28 76.64 L 57.36 79.72 Z" android:fillColor="#1F4E4E" />
 </vector>

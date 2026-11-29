@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/icone.png" alt="Ícone do Ninho Calc" width="120"></p>
+
 # Ninho Calc
 
 App Android que calcula a **proporção de tropas** para os rallies de **Ninho do Demônio** no jogo [Age of Spirits](https://play.google.com/store/apps/details?id=leyi.ageofspirits) (LeyiGames), a partir do print do relatório de espionagem.
