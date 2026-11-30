@@ -4,6 +4,12 @@ Todas as mudanças do Ninho Calc, da mais recente para a mais antiga.
 O número da versão é o número da compilação no GitHub Actions (`1.0.N`).
 Versões até a 1.0.6 foram publicadas no link antigo (tag `latest`) e não têm release própria.
 
+## [1.0.8] - 30/11/2026
+
+### Corrigido
+- Resultado trocado (ex.: `30 70 0` em vez de `70 0 30`) quando o OCR lia o ícone do Brigão como a letra "O" e, ao mesmo tempo, não lia o `0` do Atirador. Os números iam parar uma coluna à direita.
+- Agora a coluna de cada número é sempre decidida pela posição na tela, e ícones lidos como letra são ignorados. Colunas vazias continuam sendo deduzidas pelo **Tropa Total**.
+
 ## [1.0.7] - 29/11/2026
 
 ### Mudou
@@ -57,4 +63,5 @@ Primeira versão publicada.
 - Conferência da soma lida com o **Tropa Total**, com pedido de confirmação se não bater.
 - Correção de leituras comuns do OCR (`O` → `0`, ícones lidos como letras).
 
+[1.0.8]: https://github.com/Marcos-AV/ninho-calc/releases/tag/v1.0.8
 [1.0.7]: https://github.com/Marcos-AV/ninho-calc/releases/tag/v1.0.7

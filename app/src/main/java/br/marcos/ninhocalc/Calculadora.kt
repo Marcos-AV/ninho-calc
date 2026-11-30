@@ -147,18 +147,26 @@ object Calculadora {
         // Os ícones das tropas às vezes viram "O"/"D" no OCR e parecem números.
         val comDigito = fileira.filter { (tk, _) -> tk.text.any { it.isDigit() } }
         val total = extrairTotal(tokens)
+
+        // Com a largura do print, a coluna de cada número é decidida pela posição
+        // (a linha de resumo é dividida em terços). Só valem tokens com dígitos:
+        // ícones lidos como "O"/"D" são ignorados e colunas vazias são deduzidas pelo total.
+        if (larguraImagem != null && comDigito.isNotEmpty()) {
+            val porColuna = comDigito
+                .groupBy { (tk, _) -> (tk.left * 3 / larguraImagem).coerceIn(0, 2) }
+                .mapValues { (_, lista) -> lista.maxBy { it.first.left } } // número fica à direita do ícone
+            return deduzirFaltantes(porColuna.values.map { it.first.left to it.second }, larguraImagem, total)
+        }
+
+        // Sem largura (testes antigos): heurística pela quantidade de itens na fileira.
         val escolhidos = when {
-            fileira.size == 3 -> fileira
             comDigito.size == 3 -> comDigito
             fileira.size == 6 -> listOf(fileira[1], fileira[3], fileira[5]) // ícone, número, ícone, número...
+            fileira.size == 3 -> fileira
             else -> null
         }
         if (escolhidos != null)
             return TropasNinho(escolhidos[0].second, escolhidos[1].second, escolhidos[2].second, total)
-
-        // Faltou número (ex.: um "0" sozinho que o OCR ignorou): deduz pela coluna e pelo total.
-        if (larguraImagem != null && comDigito.size in 1..2)
-            return deduzirFaltantes(comDigito.map { it.first.left to it.second }, larguraImagem, total)
 
         throw IllegalStateException("Esperava 3 números na fileira, achei ${comDigito.size}: " +
                 fileira.joinToString { it.first.text })
@@ -180,6 +188,7 @@ object Calculadora {
         val resto = if (total != null) total - lidos.sumOf { it.second } else 0L
         val tolerancia = if (total != null) maxOf(300L, total / 200) else 0L
         when {
+            faltam.isEmpty() -> {}
             faltam.size == 1 -> {
                 if (resto < -tolerancia) throw IllegalStateException("Os números lidos passam do Tropa Total")
                 valores[faltam[0]] = maxOf(0L, resto)

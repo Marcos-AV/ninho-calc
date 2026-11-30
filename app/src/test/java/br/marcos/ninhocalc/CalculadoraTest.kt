@@ -91,6 +91,59 @@ class CalculadoraTest {
         assertEquals("0 100 0", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
     }
 
+    /**
+     * Relatório 4 (bug da 1.0.7): ícone do Brigão lido como "O" e o "0" do Atirador não lido.
+     * A fileira tinha 3 itens ("O", 150.0k, 350.0k) e saía 30 70 0. Correto: 70 0 30.
+     */
+    @Test
+    fun relatorio4IconeLidoComoZeroEZeroNaoLido() {
+        val tokens = listOf(
+            tk("Tropa Total: 500,000", 90, 1190, 470, 50),
+            tk("Quantidade de Tropa", 88, 1485, 305, 35),
+            tk("O", 122, 1540, 46, 40), tk("150.0k", 193, 1543, 126, 34),
+            tk("350.0k", 497, 1543, 130, 34)
+        )
+        val t = Calculadora.extrair(tokens, 1080)
+        assertEquals(150_000L, t.brigao)
+        assertEquals(350_000L, t.patrulheiro)
+        assertEquals(0L, t.atirador)
+        assertEquals(listOf(2), t.inferidas)
+        assertEquals("70 0 30", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+
+    /** Os três números e os três ícones lidos (ícones como "O"/"D"/"0"): usa o número à direita de cada ícone. */
+    @Test
+    fun icones0EmTodasAsColunas() {
+        val tokens = listOf(
+            tk("Quantidade de Tropa", 60, 1130, 260, 35),
+            tk("0", 85, 1170, 30), tk("136.0k", 130, 1170),
+            tk("D", 290, 1170, 30), tk("136.0k", 330, 1170),
+            tk("0", 500, 1170, 30), tk("408.0k", 545, 1170)
+        )
+        val t = Calculadora.extrair(tokens, 738)
+        assertEquals("20 60 20", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+
+    /** Relatórios 1 e 2 também com a largura do print (caminho usado pelo app). */
+    @Test
+    fun relatorios1e2ComLargura() {
+        val r1 = listOf(
+            tk("Tropa Total: 680,000", 60, 820, 400),
+            tk("Quantidade de Tropa", 60, 1130, 260),
+            tk("O", 85, 1170, 30), tk("136.0k", 130, 1170),
+            tk("136.0k", 330, 1170), tk("408.0k", 545, 1170)
+        )
+        assertEquals("20 60 20", Calculadora.formatar(Calculadora.proporcaoEnvio(Calculadora.extrair(r1, 738))))
+        val r2 = listOf(
+            tk("Tropa", 65, 905), tk("Total:", 190, 905), tk("500,000", 335, 905),
+            tk("Quantidade de Tropa", 60, 1220, 300),
+            tk("O", 125, 1275, 40), tk("150.0k", 195, 1275),
+            tk("D", 425, 1275, 40), tk("350.0k", 497, 1275),
+            tk("O", 728, 1275, 40), tk("O", 798, 1275, 30)
+        )
+        assertEquals("70 0 30", Calculadora.formatar(Calculadora.proporcaoEnvio(Calculadora.extrair(r2, 1080))))
+    }
+
     @Test
     fun detectaLeituraErrada() {
         val t = TropasNinho(150_000, 35_000, 0, 500_000)
