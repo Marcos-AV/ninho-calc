@@ -231,6 +231,7 @@ Detalhes da leitura:
 | `Não achei "Quantidade de Tropa" no print` | O print não é de um relatório de espionagem, ou a linha ficou cortada. | Tirar outro print com a linha de resumo visível. |
 | `(Brigão deduzido pelo total)` no aviso | O OCR não leu um dos números, e o app deduziu o valor pelo Tropa Total. | Nada, é só informativo. |
 | `Esperava 3 números na fileira...` | O OCR leu algo inesperado na linha de resumo. | Tentar outro print. Se repetir, abrir uma [issue](https://github.com/Marcos-AV/ninho-calc/issues) com o print. |
+| **Copiar diagnóstico** (botão) | Copia o texto que o OCR leu do print. | Ao relatar um problema, mande o print e cole o diagnóstico. |
 | `Ninho sem tropas` | Os três valores lidos são zero. | Conferir o print. |
 
 ---

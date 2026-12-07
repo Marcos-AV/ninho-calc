@@ -71,7 +71,7 @@ object Calculadora {
             .lowercase()
 
     /** Corrige confusões comuns do OCR em números (O→0, l/I→1, S→5...). */
-    private fun limparNumero(s: String): String {
+    fun limparNumero(s: String): String {
         val t = s.trim().trimEnd(':', ';', '|')
         if (t.isEmpty()) return t
         val sufixo = t.last().takeIf { it in "kKmMbB" }
@@ -104,7 +104,10 @@ object Calculadora {
             // Sem sufixo: vírgula/ponto são separadores de milhar
             s.replace(",", "").replace(".", "").toLongOrNull()
         } else {
-            val corpo = s.dropLast(1).replace(",", ".")
+            var corpo = s.dropLast(1).replace(",", ".")
+            // O jogo sempre mostra uma casa decimal ("450.0k"). Se o OCR perdeu o ponto
+            // ("4500k"), 4 ou mais dígitos antes do sufixo não fazem sentido: recoloca o ponto.
+            if (!corpo.contains('.') && corpo.length >= 4) corpo = corpo.dropLast(1) + "." + corpo.last()
             val d = corpo.toDoubleOrNull() ?: return null
             Math.round(d * mult)
         }
@@ -165,8 +168,10 @@ object Calculadora {
             fileira.size == 3 -> fileira
             else -> null
         }
-        if (escolhidos != null)
-            return TropasNinho(escolhidos[0].second, escolhidos[1].second, escolhidos[2].second, total)
+        if (escolhidos != null) {
+            val v = repararExcesso(escolhidos.map { it.second }, total)
+            return TropasNinho(v[0], v[1], v[2], total)
+        }
 
         throw IllegalStateException("Esperava 3 números na fileira, achei ${comDigito.size}: " +
                 fileira.joinToString { it.first.text })
@@ -184,16 +189,23 @@ object Calculadora {
             if (valores[col] != null) throw IllegalStateException("Dois números na mesma coluna")
             valores[col] = v
         }
+        // Repara números que perderam o ponto decimal antes de deduzir
+        val presentes = (0..2).filter { valores[it] != null }
+        val reparados = repararExcesso(presentes.map { valores[it]!! }, total)
+        presentes.forEachIndexed { i, col -> valores[col] = reparados[i] }
+
         val faltam = (0..2).filter { valores[it] == null }
-        val resto = if (total != null) total - lidos.sumOf { it.second } else 0L
+        val resto = if (total != null) total - reparados.sum() else 0L
         val tolerancia = if (total != null) maxOf(300L, total / 200) else 0L
         when {
             faltam.isEmpty() -> {}
             faltam.size == 1 -> {
-                if (resto < -tolerancia) throw IllegalStateException("Os números lidos passam do Tropa Total")
+                // Se ainda passar do total (total lido errado?), considera 0 e a soma
+                // inconsistente faz o app pedir conferência em vez de travar.
                 valores[faltam[0]] = maxOf(0L, resto)
             }
             kotlin.math.abs(resto) <= tolerancia -> faltam.forEach { valores[it] = 0L }
+            resto < 0 -> faltam.forEach { valores[it] = 0L } // inconsistente: vai para conferência
             else -> throw IllegalStateException("Faltam ${faltam.size} números e não dá para deduzir")
         }
         return TropasNinho(valores[0]!!, valores[1]!!, valores[2]!!, total, faltam)
@@ -204,14 +216,39 @@ object Calculadora {
         val idx = tokens.indexOfFirst { normalizar(it.text).contains("total") }
         if (idx < 0) return null
         val rotulo = tokens[idx]
-        // Número no próprio token (ex.: "Total:680,000")
-        Regex("[0-9][0-9.,]*").findAll(rotulo.text).lastOrNull()?.let { m ->
-            lerNumero(m.value)?.let { if (it > 0) return it }
-        }
+        // Número no próprio token (ex.: "Total:680,000" ou "Total:9O0,000" com letra O no lugar do zero)
+        val posTotal = normalizar(rotulo.text).indexOf("total")
+        numeroDoTotal(rotulo.text.substring(posTotal + 5))?.let { return it }
         // Número à direita, na mesma altura
         return tokens
             .filter { it.left > rotulo.left && abs(it.centerY - rotulo.centerY) <= maxOf(rotulo.height, 10) }
             .sortedBy { it.left }
-            .firstNotNullOfOrNull { lerNumero(it.text) }
+            .firstNotNullOfOrNull { numeroDoTotal(it.text) }
+    }
+
+    /** Extrai o número do total, corrigindo letras confundidas (O→0, l→1...). Ignora valores pequenos demais. */
+    private fun numeroDoTotal(texto: String): Long? {
+        val limpo = texto.trim().trimStart(':', ' ').replace(" ", "")
+        val m = Regex("^[0-9OoDQlI|Ss][0-9OoDQlI|Ss.,]*").find(limpo) ?: return null
+        val v = lerNumero(m.value) ?: return null
+        return v.takeIf { it >= 1000 }
+    }
+
+    /**
+     * Conserta um número que passa sozinho do Tropa Total por ter perdido o separador decimal
+     * (ex.: 4.500.000 em vez de 450.000). Só divide por 10 quando isso faz a soma bater.
+     */
+    fun repararExcesso(valores: List<Long>, total: Long?): List<Long> {
+        if (total == null || total <= 0) return valores
+        val tol = maxOf(300L, total / 200)
+        val atual = valores.sum()
+        if (atual <= total + tol) return valores
+        for (i in valores.indices) {
+            if (valores[i] > total) {
+                val tentativa = valores.toMutableList().also { it[i] = it[i] / 10 }
+                if (tentativa.sum() <= total + tol) return tentativa
+            }
+        }
+        return valores
     }
 }

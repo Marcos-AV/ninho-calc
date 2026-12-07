@@ -21,6 +21,7 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 class MainActivity : Activity() {
 
     private val pedidoImagem = 42
+    private var textoOcr = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,6 +65,7 @@ class MainActivity : Activity() {
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
             .process(imagem)
             .addOnSuccessListener { texto ->
+                textoOcr = texto.text
                 val tokens = texto.textBlocks.flatMap { b -> b.lines }.flatMap { linha ->
                     // Linha inteira (para achar os rótulos) + palavras (para os números)
                     val l = linha.boundingBox
@@ -95,6 +97,7 @@ class MainActivity : Activity() {
                     .setMessage("$lido\n\nNão consegui ler ${tropas.inferidas.joinToString { nomes[it] }} " +
                             "nem o Tropa Total; considerei 0. Resultado: $resultado")
                     .setPositiveButton("Copiar") { _, _ -> copiar(resultado); finish() }
+                    .setNeutralButton("Copiar diagnóstico") { _, _ -> copiarDiagnostico(); finish() }
                     .setNegativeButton("Cancelar") { _, _ -> finish() }
                     .setOnCancelListener { finish() }
                     .show()
@@ -108,6 +111,7 @@ class MainActivity : Activity() {
                     .setMessage("$lido\nSoma: ${fmt(tropas.soma)}\nTropa Total: ${fmt(tropas.totalInformado ?: 0)}\n\n" +
                             "A soma não bate com o total. Resultado: $resultado")
                     .setPositiveButton("Copiar mesmo assim") { _, _ -> copiar(resultado); finish() }
+                    .setNeutralButton("Copiar diagnóstico") { _, _ -> copiarDiagnostico(); finish() }
                     .setNegativeButton("Cancelar") { _, _ -> finish() }
                     .setOnCancelListener { finish() }
                     .show()
@@ -134,12 +138,20 @@ class MainActivity : Activity() {
         cm.setPrimaryClip(ClipData.newPlainText("Proporção de tropas", texto))
     }
 
+    /** Copia o texto lido pelo OCR, para enviar junto com o print quando algo der errado. */
+    private fun copiarDiagnostico() {
+        val versao = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" }
+        copiar("Ninho Calc $versao\n--- texto lido ---\n$textoOcr")
+        Toast.makeText(applicationContext, "Diagnóstico copiado. Cole no chat junto com o print.", Toast.LENGTH_LONG).show()
+    }
+
     private fun erro(msg: String) {
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("Não deu para calcular")
             .setMessage(msg + "\n\nUse um print do relatório de espionagem do Ninho do Demônio, " +
                     "com a linha \"Quantidade de Tropa\" visível.")
             .setPositiveButton("OK") { _, _ -> finish() }
+            .setNeutralButton("Copiar diagnóstico") { _, _ -> copiarDiagnostico(); finish() }
             .setOnCancelListener { finish() }
             .show()
     }

@@ -144,6 +144,59 @@ class CalculadoraTest {
         assertEquals("70 0 30", Calculadora.formatar(Calculadora.proporcaoEnvio(Calculadora.extrair(r2, 1080))))
     }
 
+    /** OCR perdeu o ponto decimal: "4500k" é 450.0k. */
+    @Test
+    fun pontoDecimalPerdido() {
+        assertEquals(450_000L, Calculadora.lerNumero("4500k"))
+        assertEquals(136_000L, Calculadora.lerNumero("1360k"))
+        assertEquals(450_000L, Calculadora.lerNumero("450k"))
+    }
+
+    /** Relatório 5 (erro da 1.0.8): Nv. 4, 900.000 = 450k Brigão, 0 Patrulheiro (não lido), 450k Atirador. */
+    private fun relatorio5(total: String, brigao: String = "450.0k") = listOf(
+        tk(total, 65, 905, 470, 50),
+        tk("Quantidade de Tropa", 62, 1220, 304, 35),
+        tk(brigao, 193, 1278, 132, 34),
+        tk("450.0k", 798, 1278, 132, 34)
+    )
+
+    @Test
+    fun relatorio5Normal() {
+        val t = Calculadora.extrair(relatorio5("Tropa Total:900,000"), 1080)
+        assertTrue(t.consistente)
+        assertEquals("0 50 50", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+
+    @Test
+    fun relatorio5TotalComLetraO() {
+        val t = Calculadora.extrair(relatorio5("Tropa Total:9O0,000"), 1080)
+        assertEquals(900_000L, t.totalInformado)
+        assertTrue(t.consistente)
+        assertEquals("0 50 50", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+
+    @Test
+    fun relatorio5PontoPerdido() {
+        val t = Calculadora.extrair(relatorio5("Tropa Total:900,000", brigao = "4500k"), 1080)
+        assertEquals(450_000L, t.brigao)
+        assertEquals("0 50 50", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+
+    /** Número com zero a mais (45000k): reparado dividindo por 10 porque passa sozinho do total. */
+    @Test
+    fun reparaExcessoPeloTotal() {
+        assertEquals(listOf(450_000L, 450_000L), Calculadora.repararExcesso(listOf(4_500_000L, 450_000L), 900_000L))
+    }
+
+    /** Total lido errado (90.000): não trava mais; o resultado sai e o app pede conferência. */
+    @Test
+    fun totalErradoNaoTrava() {
+        val t = Calculadora.extrair(relorio5Total90k(), 1080)
+        assertTrue(!t.consistente)
+        assertEquals("0 50 50", Calculadora.formatar(Calculadora.proporcaoEnvio(t)))
+    }
+    private fun relorio5Total90k() = relatorio5("Tropa Total:90,000")
+
     @Test
     fun detectaLeituraErrada() {
         val t = TropasNinho(150_000, 35_000, 0, 500_000)
